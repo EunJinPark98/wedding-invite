@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HeroPhoto from "./HeroPhoto";
 import {
+  daysUntilInKorea,
   getBabyGenderMark,
   normalizeData,
   type InvitationData,
@@ -232,15 +233,6 @@ function time24(v: string): string {
   return `${String(h).padStart(2, "0")}:${String(Number(m[3] ?? 0)).padStart(2, "0")}`;
 }
 
-function daysUntil(iso: string): number | null {
-  const d = parseDate(iso);
-  if (!d) return null;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-  return diff >= 0 ? diff : null;
-}
-
 function DateInner({
   data,
   t,
@@ -252,7 +244,7 @@ function DateInner({
   calendar?: boolean;
   heart?: boolean;
 }) {
-  const dday = daysUntil(data.weddingDate);
+  const dday = daysUntilInKorea(data.weddingDate);
   const labels = labelsOf(data);
   return (
     <div className="text-center">
