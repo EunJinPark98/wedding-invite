@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { TemplateTheme } from "@/lib/templates";
+import { daysUntilInKorea } from "@/lib/types";
 
-// 예식일 자정까지 남은 시간 계산
+// 행사일 자정(한국시간)까지 남은 시간. 보는 사람이 어디에 있든 기준은 행사장 쪽이다.
 function remain(iso: string) {
-  const target = new Date(iso + "T00:00:00").getTime();
+  const target = new Date(iso + "T00:00:00+09:00").getTime();
   if (isNaN(target)) return null;
   const diff = target - Date.now();
   if (diff <= 0) return null;
@@ -15,6 +16,19 @@ function remain(iso: string) {
     mins: Math.floor((diff % 3600000) / 60000),
     secs: Math.floor((diff % 60000) / 1000),
   };
+}
+
+/**
+ * 시계와 "N일 남았습니다" 문구를 한 번에 만든다.
+ *
+ * 남은 날 수는 시계에서 가져오지 않고 뱃지와 같은 함수로 센다. 시계는 남은 시간을
+ * 잘라 쓰고(32일 16시간 → 32일) 뱃지는 달력으로 세어(33일 뒤), 한 화면에 다른
+ * 숫자가 나와 틀린 것처럼 보이기 때문이다.
+ */
+function snapshot(iso: string) {
+  const left = remain(iso);
+  if (!left) return null;
+  return { ...left, dday: daysUntilInKorea(iso) ?? left.days };
 }
 
 /**
@@ -36,7 +50,7 @@ export default function Countdown({
   showPerson2?: boolean;
   eventLabel?: string;
 }) {
-  const [time, setTime] = useState<ReturnType<typeof remain>>(null);
+  const [time, setTime] = useState<ReturnType<typeof snapshot>>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -44,9 +58,9 @@ export default function Countdown({
     // 첫 값도 타이머와 같은 길로 넣어 화면이 뜬 뒤에 채운다.
     const first = setTimeout(() => {
       setMounted(true);
-      setTime(remain(iso));
+      setTime(snapshot(iso));
     }, 0);
-    const id = setInterval(() => setTime(remain(iso)), 1000);
+    const id = setInterval(() => setTime(snapshot(iso)), 1000);
     return () => {
       clearTimeout(first);
       clearInterval(id);
@@ -97,7 +111,7 @@ export default function Countdown({
       <p className="mt-5 text-[calc(13px*var(--inv-fs))]" style={{ color: t.sub }}>
         {showPerson2 ? `${groomName} · ${brideName}` : groomName}님의 {eventLabel}까지{" "}
         <span className="font-medium" style={{ color: t.accent }}>
-          {time.days}일
+          {time.dday}일
         </span>{" "}
         남았습니다
       </p>

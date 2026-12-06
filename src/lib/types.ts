@@ -242,6 +242,32 @@ export function todayInKorea(now: Date = new Date()): string {
 }
 
 /**
+ * 행사일까지 며칠 남았는가 (한국 기준, 달력으로 센 날 수).
+ *
+ * 초대장의 D-N 뱃지와 "N일 남았습니다" 문구가 같은 값을 쓰도록 여기 한 곳에서만
+ * 센다. 뱃지는 서버가 그리는데 서버는 UTC 로 돌아, 한국 기준 오늘을 쓰지 않으면
+ * 우리 새벽(0~9시)에만 하루 더 많게 나온다.
+ *
+ * 남은 시간을 일로 자르는 것과는 다르다. 32일 16시간이 남았으면 시계는 32일이지만
+ * 달력으로는 33일 뒤가 행사일이다. 뱃지와 문구는 날짜를 가리키므로 달력 쪽을 쓴다.
+ *
+ * 이미 지났거나 날짜가 아니면 null — 뱃지를 아예 감춘다.
+ */
+export function daysUntilInKorea(
+  eventDate: string | undefined,
+  now: Date = new Date(),
+): number | null {
+  const d = (eventDate ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  // 양쪽을 UTC 자정으로 읽어 빼면, 보는 사람의 시간대와 무관하게 날짜 차이만 남는다
+  const target = Date.parse(`${d}T00:00:00Z`);
+  if (!Number.isFinite(target)) return null; // 2026-02-31 처럼 없는 날
+  const today = Date.parse(`${todayInKorea(now)}T00:00:00Z`);
+  const diff = Math.round((target - today) / 86400000);
+  return diff >= 0 ? diff : null;
+}
+
+/**
  * 이미 지나간 행사일인가 (한국 기준).
  *
  * 지난 날로 만들면 게시 기간이 시작하자마자 끝나 있어, 만들자마자 "게시 기간이
