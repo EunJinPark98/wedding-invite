@@ -53,8 +53,6 @@ export default function GalleryAlbum({
             src={first}
             alt="gallery-feature"
             onError={onError(first)}
-            loading="lazy"
-            decoding="async"
             className={`aspect-[4/3] w-full cursor-zoom-in object-cover shadow-sm ring-1 ring-black/5 ${rounded}`}
           />
         </button>
@@ -74,8 +72,6 @@ export default function GalleryAlbum({
                   src={url}
                   alt={`gallery-${i}`}
                   onError={onError(url)}
-                  loading="lazy"
-                  decoding="async"
                   className={`aspect-square w-full cursor-zoom-in object-cover shadow-sm ring-1 ring-black/5 ${rounded}`}
                 />
               </button>
@@ -108,7 +104,6 @@ export default function GalleryAlbum({
           >
             ‹
           </button>
-          {/* 크게 보기는 누른 뒤에 뜨므로 미루지 않는다 (기다리는 사진이다) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={ref(shown[bigIdx])}

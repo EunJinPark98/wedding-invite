@@ -1,18 +1,8 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import InvitationView from "@/components/InvitationView";
 import { getInvitation, isExpired } from "@/lib/store";
 import { labelsOf } from "@/lib/categories";
-
-/**
- * 초대장 한 장 읽기 — 같은 요청 안에서는 한 번만 다녀온다.
- *
- * 카톡 미리보기(generateMetadata)와 화면 그리기가 각각 같은 초대장을 찾아,
- * 한 번 열 때 DB 를 두 번 다녀오고 있었다. cache 로 묶으면 요청 하나당 한
- * 번만 가고, 요청이 끝나면 비워지므로 다음 사람에게 남은 값이 보이지 않는다.
- */
-const loadInvitation = cache(getInvitation);
 
 export async function generateMetadata({
   params,
@@ -20,7 +10,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const inv = await loadInvitation(slug);
+  const inv = await getInvitation(slug);
   if (!inv) return { title: "초대장을 찾을 수 없습니다" };
   if (isExpired(inv)) return { title: "게시 기간이 종료된 초대장입니다" };
   const { groomName, brideName, weddingDate, venueName } = inv.data;
@@ -56,7 +46,7 @@ export default async function InvitationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const inv = await loadInvitation(slug);
+  const inv = await getInvitation(slug);
   if (!inv) notFound();
 
   // 행사가 끝난 초대장은 배포 중단
