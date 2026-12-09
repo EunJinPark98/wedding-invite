@@ -60,6 +60,9 @@ export default function HeroPhoto({
       alt="대표 사진"
       onLoad={() => setReady(true)}
       onError={onError}
+      // 첫 화면을 채우는 주인공이라 미루지 않고 먼저 받는다
+      fetchPriority="high"
+      decoding="async"
       className={`object-cover ${ready ? motion : ""} ${className}`}
     />
   );

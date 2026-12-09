@@ -44,7 +44,14 @@ export async function uploadImage(
   if (useSupabase) {
     const { error } = await supabase()
       .storage.from(BUCKET)
-      .upload(filename, bytes, { contentType, upsert: false });
+      .upload(filename, bytes, {
+        contentType,
+        upsert: false,
+        // 파일 이름을 매번 새로 지어 덮어쓰지 않으므로, 한 주소의 내용은
+        // 바뀌지 않는다. 기본값 1시간이면 하객이 조금 뒤에 다시 열 때마다
+        // 사진을 통째로 다시 받는다 — 바뀌지 않는 것은 길게 잡는다.
+        cacheControl: "31536000", // 1년
+      });
     if (error) throw new Error(error.message);
     const { data } = supabase().storage.from(BUCKET).getPublicUrl(filename);
     return data.publicUrl;
